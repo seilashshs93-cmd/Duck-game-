@@ -1,0 +1,27 @@
+name: DUCK GAME 360 - Build
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  linux-prototype:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: sudo apt-get update && sudo apt-get install -y cmake g++ libsdl2-dev libsdl2-mixer-dev
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Compile
+        run: cmake --build build --parallel 2
+      - name: Package prototype
+        run: tar -czf duck-game-linux-prototype.tar.gz build/DuckGame360 assets
+      - uses: actions/upload-artifact@v4
+        with:
+          name: duck-game-linux-prototype
+          path: duck-game-linux-prototype.tar.gz
+  validate-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          test -s assets/sprites/duck_player.png
+          test -s assets/audio/arena_theme.wav
+          test -s assets/backgrounds/arena_1.png
